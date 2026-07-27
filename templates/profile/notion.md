@@ -1,5 +1,8 @@
+<!-- template: unfilled -->
 # Notion Sync — Config
 
+> Optional. The zero-setup alternative is `discovery/_tracker.csv`, which the discovery skill maintains automatically and which imports into Notion, Airtable, or Sheets whenever you want.
+>
 > The `/job-discover` skill reads this file at the end of each run. If a `database_id` is set below, it pushes one row per posting into your Notion database. If the field is empty (or this file doesn't exist), the Notion step is skipped silently.
 
 ## Database ID
@@ -16,7 +19,10 @@ database_id:
 | Property name | Type | Notes |
 |---|---|---|
 | Posting | Title | Auto-populated as "Company — Role" |
-| Score | Number | 1–10 |
+| Score | Number | Overall, 1–10 |
+| Fit | Number | Fit sub-score, 1–10 |
+| Target | Number | Target sub-score, 1–10 |
+| Label | Select | Core / Stretch / Safety |
 | Company | Select | |
 | Role | Text (rich_text) | |
 | Location | Multi-select | New York, San Francisco, Remote-US, London, etc. |

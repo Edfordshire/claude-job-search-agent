@@ -19,14 +19,36 @@ Invoke when the user says any of:
 
 Before doing anything, **read these files in this order**:
 
-1. `profile/resume_master.md` — the user's canonical resume; the ground truth for their experience
-2. `profile/target_criteria.md` — role archetypes, seniority band, geography, deal-breakers, scoring rubric, auto-tailor threshold
+1. `profile/resume_master.md` — the user's canonical resume; the ground truth for their experience and the basis of the Fit score
+2. `profile/target_criteria.md` — the `settings` block, the Fit material (Part 1), the Target material (Part 2), deal-breakers, and the scoring rubric
 3. `profile/target_companies.md` — priority list and watchlist of companies to crawl
 4. `profile/warm_network.md` — named contacts plus affiliation signals for intro-path matching
-5. `discovery/_seen.json` — URLs already surfaced; never include these in today's output
-6. `profile/notion.md` (optional) — if a `database_id` is set inside, push results to Notion in Step 10
+5. `profile/voice_and_context.md` — what the user is aiming for and moving away from; sharpens the Target score
+6. `discovery/_seen.json` — URLs already surfaced; never include these in today's output
+7. `discovery/_backlog.json` — roles scored on an earlier run that didn't make that run's cap
+8. `profile/notion.md` (optional) — if a `database_id` is set inside, push results to Notion in Step 11
 
-If any of files 1–5 are missing or still contain only the template's example rows, **stop and tell the user which file to fill in**. Do not invent content. File 6 is optional — if absent or `database_id` is blank, skip the Notion step silently.
+**Check for unfilled templates before doing anything else.** Every template ships with `<!-- template: unfilled -->` on its first line:
+
+```bash
+grep -l "template: unfilled" profile/*.md 2>/dev/null
+```
+
+If any of files 1–5 are missing or still carry that marker, **stop** and tell the user to run `/job-setup`, naming the files that are still empty. Do not invent content and do not run a partial crawl. File 8 is optional — if absent or `database_id` is blank, skip the Notion step silently.
+
+### Read the settings block
+
+`target_criteria.md` contains a fenced `yaml` block. Read these keys by name and use them throughout:
+
+| Key | Used for |
+|---|---|
+| `daily_max` | most roles surfaced in this run |
+| `weekly_max` | most roles surfaced in any rolling 7 days |
+| `fit_weight`, `target_weight` | how Overall is computed |
+| `auto_tailor_min_overall` | auto-tailor threshold with no intro |
+| `auto_tailor_min_overall_with_intro` | auto-tailor threshold with a named intro |
+
+If a key is missing, fall back to: `daily_max: 10`, `weekly_max: 20`, `fit_weight: 0.5`, `target_weight: 0.5`, `auto_tailor_min_overall: 8`, `auto_tailor_min_overall_with_intro: 7`.
 
 ## Workflow
 
@@ -56,9 +78,13 @@ Use the WebFetch tool for each source. For each posting page, extract:
 
 **Rate-limit yourself:** max 1 fetch per ~2 seconds. If a fetch fails or returns junk (e.g. CAPTCHA or login wall), log to `_failures.log` and continue.
 
-### Step 3: Dedup
+### Step 3: Dedup and load the backlog
 
 Load `discovery/_seen.json`. Drop any posting whose URL is already in `seen[]`.
+
+Then load `discovery/_backlog.json` — roles scored on an earlier run that didn't fit that run's cap. They compete on equal footing with today's fresh finds, already scored, so they cost nothing to reconsider. Drop any backlog entry older than 30 days or whose URL now appears in `seen[]`.
+
+If either file is missing, treat it as empty: `{"seen": []}` and `{"backlog": []}`.
 
 ### Step 4: Filter for relevance
 
@@ -67,14 +93,41 @@ Drop postings that:
 - Trigger a hard deal-breaker listed in `target_criteria.md` (work authorization, industry, language requirement, etc.)
 - Fall below the seniority floor or above the ceiling defined in `target_criteria.md`
 
-### Step 5: Score 1-10
+### Step 5: Score — Fit, Target, then Overall
 
-For each surviving posting, score using the rubric in `target_criteria.md`:
-- Start at the base score derived from archetype + seniority + geography match
-- Apply the domain bonuses listed in `target_criteria.md`
-- Apply the warm-intro boost (see Step 6 — score this in tandem)
-- Cap at 10, floor at 1
-- Write a 1-2 sentence "why this score" reasoning
+Every posting gets three numbers. The two sub-scores answer different questions and must be scored **independently** — do not let one drag the other. A role the user would obviously get and doesn't want is a different problem from one they want and probably won't get, and a single blended number hides exactly that distinction.
+
+**Fit (1–10) — could they do it, and does their resume show it?**
+
+Score against `resume_master.md` and Part 1 of `target_criteria.md`. Ask what a recruiter screening on paper would conclude, not what's theoretically arguable.
+
+- Go requirement by requirement through the JD. Does the resume carry direct evidence, adjacent evidence, or none?
+- Use the Fit rubric table in `target_criteria.md`.
+- Add +1 (cap 10) if the role sits in one of the user's advantage domains.
+- Be honest about gaps. An inflated Fit score produces documents that fall apart in the first screen, and it also hides the roles where an intro is the only realistic route.
+
+**Target (1–10) — do they want it?**
+
+Score against Part 2 of `target_criteria.md` and the aspirations in `voice_and_context.md`. Ignore whether they'd get it. Weigh archetype, seniority direction, company stage, geography, and comp; penalize anything on their "moving away from" list.
+
+**Overall**
+
+```
+Overall = (fit_weight × Fit) + (target_weight × Target) + intro_boost
+```
+
+Round to one decimal, cap at 10. A triggered deal-breaker sets Overall to 0 regardless of the sub-scores. Score the intro boost in tandem with Step 6.
+
+**Quadrant label** — from the two sub-scores:
+
+| Label | Condition |
+|---|---|
+| **Core** | Fit ≥ 7 and Target ≥ 7 |
+| **Stretch** | Fit < 7 and Target ≥ 7 |
+| **Safety** | Fit ≥ 7 and Target < 7 |
+| **Skip** | Fit < 7 and Target < 7 |
+
+Write a one or two sentence "why" for each posting that explains **both** sub-scores, not just the total. "Fit 8: direct pricing and P&L evidence. Target 5: Series E is later-stage than they want." That sentence is the most useful thing in the whole daily file.
 
 ### Step 6: Find intro paths (three tiers)
 
@@ -109,17 +162,37 @@ For each posting's Company X, scan `warm_network.md` in this order and report th
 - Format intro path output like: `"Tier 1: J. Smith (VP, Acme) [A]; Tier 2: R. Patel (Foo Ventures — likely portfolio match)"`
 - For "No path" cases: `"No intro identified — Tier 3 affiliation possible: confirm on LinkedIn"`
 
-### Step 7: Auto-tailor high-scorers
+### Step 7: Select what to surface (the cap)
 
-Use the auto-tailor threshold defined in `target_criteria.md`. By default that means:
-- score ≥ 7 **AND** a named-contact intro path exists, OR
-- score ≥ 8 regardless of intro
+You have scored everything. Now surface only what the user can actually act on. A list of 300 roles is a list of zero applications; the cap is what makes this a tool someone keeps using.
 
-→ Invoke the `job-tailor` skill with the posting details. job-tailor writes both documents under `Company/{Company}/{Role}/`.
+1. Pool today's fresh postings together with the backlog from Step 3.
+2. Drop anything labelled **Skip** and anything with Overall 0.
+3. Sort by Overall, descending. Break ties by Fit, then by intro strength.
+4. Compute the room available:
+   - `weekly_used` = roles surfaced in the last 7 days (from `surfaced[]` in `_seen.json`)
+   - `room = min(daily_max, weekly_max − weekly_used)`
+   - If `room` is 0 or negative, surface nothing today and say so plainly. That is the system working, not failing.
+5. Take the top `room` postings. **These are the surfaced roles.**
+6. Everything that didn't make the cut goes to `discovery/_backlog.json` with its scores and today's date, so it competes again tomorrow rather than disappearing.
+
+Never quietly truncate. The daily file must always state how many were held back and why — see Step 9.
+
+If the backlog exceeds 200 entries, drop the lowest-Overall ones down to 200 and note it in `_failures.log`.
+
+### Step 8: Auto-tailor the strongest surfaced roles
+
+Only **surfaced** roles are eligible. Backlogged roles are never tailored — that would generate documents for jobs the user hasn't seen.
+
+Using the thresholds from the settings block:
+- Overall ≥ `auto_tailor_min_overall_with_intro` **AND** a named-contact intro path exists, OR
+- Overall ≥ `auto_tailor_min_overall` regardless of intro
+
+→ Invoke the `job-tailor` skill with the posting details. It writes both documents under `Company/{Company}/{Role}/` and honors the `tailoring_mode` setting.
 
 For everything else, skip tailoring.
 
-### Step 8: Write the discovery file
+### Step 9: Write the discovery file
 
 Write to `discovery/{YYYY-MM-DD}.md`. If the file already exists from an earlier run today, **append** a new section with a timestamp rather than overwriting.
 
@@ -130,43 +203,85 @@ Use exactly this format:
 
 **Run at:** HH:MM local
 **Crawled:** N companies + YC + Wellfound
-**New postings found:** N
-**Above auto-tailor threshold:** N
-**Notion synced:** K rows (or "disabled" if no `database_id` configured, or "skipped: MCP unavailable" if configured but unreachable)
+**New postings found:** N (plus K carried over from the backlog)
+**Surfaced today:** N of M eligible — capped at {room} (daily_max N, weekly_max N, N used this week)
+**Held in backlog:** K (they compete again tomorrow)
+**Auto-tailored:** N
+**Notion synced:** K rows (or "disabled", or "skipped: MCP unavailable")
 
 ## Ranked Table
 
-| Score | Company | Role | Location | Intros | Job | Careers | Tailored? |
-|-------|---------|------|----------|--------|-----|---------|-----------|
-| 9 | Company | Role title | NY | Strong: J. Smith (school alum) | [link](url) | [link](url) | ✅ |
+| Overall | Fit | Target | Label | Company | Role | Location | Intros | Job | Careers | Tailored? |
+|---------|-----|--------|-------|---------|------|----------|--------|-----|---------|-----------|
+| 9.5 | 8 | 9 | Core | Company | Role title | NY | Tier 1: J. Smith (VP) | [link](url) | [link](url) | ✅ |
 | ... |
 
 ## Detailed Notes
 
-### Company — Role — Score 9
+### Company — Role — Overall 9.5 (Fit 8 · Target 9 · Core)
 
-**Why this score:** [1-2 sentences]
+**Why:** [1-2 sentences explaining BOTH sub-scores]
 **Intro path:** [name + how to reach out, or "confirm on LinkedIn", or "none"]
 **Tailored docs:** [paths, or "—" if not tailored]
 **JD highlights:** [3 bullets of what matters in this JD]
 
-[Repeat per posting, ordered by score descending]
+[Repeat per surfaced posting, ordered by Overall descending]
+
+## Held in backlog
+
+> Scored but not surfaced today because of the cap. They compete again on the next run.
+
+| Overall | Fit | Target | Company | Role |
+|---------|-----|--------|---------|------|
+| 6.8 | 7 | 6 | Company | Role title |
 
 ## Crawl Failures (if any)
 
 - {company}: {reason}
 ```
 
-### Step 9: Update _seen.json
+The "Held in backlog" section is not optional. Silent truncation reads as "this is everything I found," which is a lie the user will act on.
 
-Append every URL surfaced today (whether above threshold or not) to `seen[]` in `discovery/_seen.json`. Keep the file small — if it exceeds 5000 entries, drop the oldest 1000.
+### Step 10: Update state
 
-### Step 10: Push to Notion (if configured)
+**`discovery/_seen.json`** — append every **surfaced** URL to `seen[]`, and append an entry to `surfaced[]` for the weekly-cap calculation:
+
+```json
+{
+  "seen": ["https://…"],
+  "surfaced": [{"url": "https://…", "date": "2026-07-27", "overall": 9.5}]
+}
+```
+
+If the file is still the old `{"seen": [...]}` shape, migrate it by adding an empty `surfaced[]`. Trim `surfaced[]` to the last 60 days. If `seen[]` exceeds 5000 entries, drop the oldest 1000.
+
+Backlogged URLs go in `_backlog.json`, **not** in `seen[]` — they haven't been shown yet.
+
+**`discovery/_backlog.json`** — everything scored but not surfaced:
+
+```json
+{"backlog": [{"url": "…", "company": "…", "role": "…", "location": "…",
+              "fit": 7, "target": 6, "overall": 6.8, "label": "Safety",
+              "intro": "…", "careers_url": "…", "salary": "…",
+              "why": "…", "scored_on": "2026-07-27"}]}
+```
+
+**`discovery/_tracker.csv`** — append one row per surfaced role. Create it with this header if it doesn't exist:
+
+```
+date_surfaced,overall,fit,target,label,company,role,location,seniority,archetype,intro_path,salary_range,job_url,careers_url,tailored,status,notes
+```
+
+Set `status` to `New` and `tailored` to `Tailored` / `Pending` / `N/A`. Never rewrite an existing row — the user edits `status` by hand, and clobbering that is the fastest way to lose their trust in the file. If a URL is already present, skip it.
+
+This CSV is the zero-setup tracker: it opens in Excel, Numbers, or Sheets, and imports into Notion or Airtable whenever the user wants.
+
+### Step 11: Push to Notion (if configured)
 
 Read `profile/notion.md`. Look for a `database_id:` line under the "## Database ID" section.
 
-- If the file doesn't exist, or `database_id:` is empty, **skip this step silently** and proceed to Step 11. Do not warn the user — empty config means "Notion sync disabled."
-- If `database_id` is set but Notion MCP tools are not available in this session (e.g. a headless scheduled run, or an unauthenticated connector), log a one-line note to `discovery/_failures.log` (`{ISO timestamp} Notion push skipped: MCP not available`) and proceed to Step 11. Do not block the run.
+- If the file doesn't exist, or `database_id:` is empty, **skip this step silently** and proceed to Step 12. Do not warn the user — empty config means "Notion sync disabled."
+- If `database_id` is set but Notion MCP tools are not available in this session (e.g. a headless scheduled run, or an unauthenticated connector), log a one-line note to `discovery/_failures.log` (`{ISO timestamp} Notion push skipped: MCP not available`) and proceed to Step 12. Do not block the run.
 
 Otherwise, push one row per posting surfaced today.
 
@@ -175,7 +290,10 @@ Otherwise, push one row per posting surfaced today.
 | Notion property | Type | Value |
 |---|---|---|
 | Posting | Title | `"{Company} — {Role}"` |
-| Score | Number | the final score (1–10) |
+| Score | Number | the Overall score (1–10) |
+| Fit | Number | the Fit sub-score (1–10) |
+| Target | Number | the Target sub-score (1–10) |
+| Label | Select | Core / Stretch / Safety |
 | Company | Select | company name |
 | Role | Text | role title |
 | Location | Multi-select | each location parsed into its own option (e.g. ["New York", "San Francisco"]) |
@@ -192,7 +310,7 @@ Otherwise, push one row per posting surfaced today.
 
 **Dedup logic:**
 1. Before creating a row, query the database for an existing page with the same `Job URL`. Use the Notion MCP query tool with a URL-property filter.
-2. If a match is found, **update** the existing page's `Score`, `Tailored`, and `Notes` only. Also fill in `Salary Range` **if it is currently blank and a range is now disclosed** (backfill only — never overwrite an existing value). Leave `Status`, `Date Surfaced`, and any user-edited fields untouched.
+2. If a match is found, **update** the existing page's `Score`, `Fit`, `Target`, `Label`, `Tailored`, and `Notes` only. Also fill in `Salary Range` **if it is currently blank and a range is now disclosed** (backfill only — never overwrite an existing value). Leave `Status`, `Date Surfaced`, and any user-edited fields untouched.
 3. If no match, create a new page with all the fields above.
 
 **First-run dry-run safety:**
@@ -203,18 +321,20 @@ Otherwise, push one row per posting surfaced today.
 
 **Error handling:** if any row fails to write (e.g. a select option doesn't exist, or the schema doesn't match), log the failure to `discovery/_failures.log` with the posting title and the API error, then continue with the rest. Do not abort the whole run.
 
-**Counter:** track `notion_synced_count` and surface it in Step 11's summary.
+**Counter:** track `notion_synced_count` and surface it in Step 12's summary.
 
-### Step 11: Summary to the user
+### Step 12: Summary to the user
 
 End your run by printing to the user (in chat, not the file):
 
 ```
-Discovery complete: {N} new postings, {M} above auto-tailor threshold.
-{If Notion configured:} Notion: {K} rows synced.
-Top result: {Company} — {Role} (score {S}).
+Discovery complete: {N} found, {S} surfaced (cap {room}), {B} held in backlog.
+{M} auto-tailored. {If Notion configured:} Notion: {K} rows synced.
+Top result: {Company} — {Role} — Overall {O} (Fit {F} · Target {T} · {Label}).
 See: discovery/{YYYY-MM-DD}.md
 ```
+
+If nothing was surfaced because the weekly cap is used up, say that instead, and tell them how many are waiting in the backlog and when room frees up.
 
 ## Hard rules
 
@@ -223,6 +343,9 @@ See: discovery/{YYYY-MM-DD}.md
 - **Never write resumes or cover letters directly.** Always delegate to `job-tailor`.
 - **Always re-read `target_criteria.md` and `warm_network.md` on every run.** Don't cache them.
 - **Respect `_seen.json`.** Surfacing the same job twice is the cardinal sin.
+- **Respect the caps.** `daily_max` and `weekly_max` are the user's stated capacity, not a suggestion. Surfacing 40 roles because they all scored well defeats the purpose of the tool.
+- **Never truncate silently.** Anything held back is reported, with its scores, in the "Held in backlog" section.
+- **Score Fit and Target independently.** Never let a high Target inflate Fit, or a weak Fit deflate Target. The gap between them is the most useful signal in the file.
 - **Never apply on the user's behalf.** This skill surfaces and ranks; the user decides and submits.
 
 ## Edge cases
@@ -232,3 +355,6 @@ See: discovery/{YYYY-MM-DD}.md
 - **Source returns HTML you can't parse:** log to `_failures.log` and skip.
 - **Posting straddles two archetypes** (e.g. "GTM PM"): take the higher-scoring path.
 - **Comp not disclosed:** don't penalize, and leave `Salary Range` blank. Many strong roles don't disclose. Never estimate or infer a range.
+- **Weekly cap already used up:** surface nothing, write the daily file anyway with the count waiting in the backlog, and say when room frees up. Do not quietly overrun the cap.
+- **Backlog is better than today's finds:** that's fine and expected. A three-day-old role that scores 9 beats a fresh one that scores 6.
+- **Every posting scores Skip:** report zero surfaced and suggest the criteria may be too tight, or the company list too narrow.

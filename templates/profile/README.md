@@ -1,6 +1,10 @@
 # profile/
 
-Everything the agent knows about you lives here. Fill these in before your first run — the skills will stop and tell you which file is still a template.
+Everything the agent knows about you lives here.
+
+**The fast way: run `/job-setup` in Claude Code.** It interviews you, builds both Word masters, and writes every file below. About fifteen minutes, and you never open a template by hand.
+
+The rest of this page is for filling them in yourself, or for understanding what `/job-setup` produced. Each template carries `<!-- template: unfilled -->` on its first line; the skills refuse to run until that marker is gone.
 
 | File | What it is | Required? |
 |---|---|---|
@@ -8,6 +12,7 @@ Everything the agent knows about you lives here. Fill these in before your first
 | `resume_master.docx` | The same resume as a formatted Word file. This is what actually gets edited and sent. | **Yes** |
 | `coverletter_master.docx` | A one-page cover letter with placeholder paragraphs. The agent rewrites the body and keeps your formatting. | **Yes** |
 | `voice_and_context.md` | Your story, motivation, and writing voice. What stops the letters sounding generic. | **Yes** |
+| `RESUME_FORMAT.md` | Reference, not a template. How to build a master that stands out to a human and still parses in an ATS. | Reading |
 | `target_criteria.md` | Role archetypes, seniority, geography, deal-breakers, scoring rubric, auto-tailor threshold. | **Yes** |
 | `target_companies.md` | The companies to crawl. The curated list is the point. | **Yes** |
 | `warm_network.md` | Named contacts, super-connectors, and alumni affiliations, used for intro paths and score boosts. | **Yes** |
@@ -17,7 +22,19 @@ Everything the agent knows about you lives here. Fill these in before your first
 
 The tailoring skill edits Word paragraphs in place, so the masters carry your formatting and the agent only swaps text.
 
-**resume_master.docx** — export or save your existing resume as .docx. Nothing special required. Make sure the content matches `resume_master.md` line for line, and that it fits two pages as-is.
+**Read `RESUME_FORMAT.md` first.** Short version: typography and one accent colour make you distinctive to a human reader and cost the parser nothing. Multi-column layouts, tables, text boxes, and Word header regions are what silently break ATS parsing — and they also hide content from this toolkit, for the same reason.
+
+**resume_master.docx** — either use your own, or generate a styled one from your markdown:
+
+```bash
+python3 .claude/skills/job-tailor/tools/build_master.py resume \
+  profile/resume_master.md profile/resume_master.docx \
+  --font "Lato" --accent "#1F3864"
+```
+
+That produces a single-column document with a coloured name, ruled section headers, and right-aligned dates on tab stops — distinctive, and every line still a body paragraph. Open it in Word afterwards and adjust spacing to taste.
+
+If you use your own file instead, make sure the content matches `resume_master.md` line for line and that it fits two pages as-is.
 
 **coverletter_master.docx** — `setup.sh` copies a ready-made one into `profile/` for you. Open it, replace the signature block with your name, credential line, and email, and set the fonts and margins you want. Its paragraph structure is:
 

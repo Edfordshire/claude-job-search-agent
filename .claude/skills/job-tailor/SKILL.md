@@ -29,7 +29,29 @@ You must have:
 
 If the user invokes you without a JD, ask for one. Do not fabricate.
 
+If `profile/resume_master.md` is missing or still carries `<!-- template: unfilled -->` on its first line, stop and tell the user to run `/job-setup`. You cannot tailor a resume that doesn't exist.
+
 If `profile/voice_and_context.md` is missing or still holds only template prompts, say so and write the letter from `resume_master.md` alone — but tell the user the letter will read more generic until they fill it in.
+
+## Tailoring mode
+
+Read `tailoring_mode` from the `yaml` settings block in `profile/target_criteria.md`. It sets how far you may go when rewriting the resume. Default to `balanced` if the key is missing.
+
+| Mode | Job titles | Bullets | Summary block |
+|---|---|---|---|
+| `conservative` | **Never changed.** Titles ship exactly as written in the master. | Reordered so JD-relevant bullets come first. Wording lightly aligned: swap a synonym for the JD's word where it's the same meaning. No restructuring. | Reordered and lightly reworded. |
+| `balanced` *(default)* | Adjusted where the **level word** and the **domain word** defensibly map to the work done. One clear step, not a reinvention. | Rewritten in the JD's vocabulary, same underlying fact. | Rewritten to lead with the most JD-aligned strengths. |
+| `aggressive` | Every role retitled to mirror the JD wherever the work supports it. Maximum keyword coverage. | Rewritten aggressively in the JD's vocabulary throughout. | Fully rewritten. |
+
+Three things hold in **every** mode, including `aggressive`:
+
+1. Never a function the user didn't perform.
+2. Never a tool, framework, or credential they don't have.
+3. Never a number that isn't in `resume_master.md`.
+
+The user can override per run — "tailor this one aggressively", "keep my titles" — and a stated override beats the config file for that run only. Never write the override back to `target_criteria.md`.
+
+If the mode is `conservative` and the resume fails the ATS-fit checklist in Step 3e on the role-title item, do not quietly retitle anyway. Report the gap and let the user decide whether to raise the mode for this role.
 
 ## Tooling
 
@@ -86,9 +108,13 @@ Decide your tailored text for each paragraph that needs to change. Allowed edits
 - **If the location is unknown or not stated**, delete the line entirely: set its `new_text` to `""`. An empty header line renders as a blank line, which is fine at the top of a resume, but verify it looks clean in the rendered docx.
 - Always include this edit (or its deletion) in `edits.json` with the correct `expect` field for whatever the location line currently reads.
 
-**b) Role titles — retitle to mirror the JD.** Titles at fast-growing companies are fluid; what matters is the work. For every JD, **retitle the user's roles to read as an adjacent version of the JD's role title**, as long as the underlying work defensibly maps. Retitles are the single highest-leverage move for passing an ATS.
+**b) Role titles — governed by `tailoring_mode`.** Titles at fast-growing companies are fluid; what matters is the work. Retitles are the single highest-leverage move for passing an ATS, which is exactly why the user gets to decide how far you go.
 
-**Standing rule — retitling is the default**, not a rare exception. If the JD is "Director of Product, Growth/AI," the roles should read with "Director," "Product," or "Growth" in them. If the JD is "Forward-Deployed PM," the roles should carry "forward-deployed," "strategic programs," or "product." A reader should be able to scan the resume top to bottom and see the JD's vocabulary in the titles.
+**In `conservative` mode, skip this subsection entirely.** Titles ship as written. Move to (c).
+
+In `balanced` and `aggressive` mode, **retitle the user's roles to read as an adjacent version of the JD's role title**, as long as the underlying work defensibly maps. In `balanced`, that means one clear step: the level word and the domain word shift to match the JD. In `aggressive`, every role gets the treatment.
+
+**Standing rule for `aggressive` — retitling is the default**, not a rare exception. If the JD is "Director of Product, Growth/AI," the roles should read with "Director," "Product," or "Growth" in them. If the JD is "Forward-Deployed PM," the roles should carry "forward-deployed," "strategic programs," or "product." A reader should be able to scan the resume top to bottom and see the JD's vocabulary in the titles.
 
 **The defensibility test (the one guardrail):** for each retitle, ask "could the user describe this work to the hiring manager in 60 seconds and have them nod?" If yes, ship it. If no, the retitle is reaching too far.
 
@@ -116,7 +142,7 @@ The pattern to copy: the *level word* and the *domain word* shift to match the J
 
 **c) Bullet reordering** — within a role, reorder so JD-relevant bullets appear first. The .docx paragraph indices for a role are contiguous, so reordering means supplying each index with the text of a different existing bullet (or a rephrased version).
 
-**d) Bullet rephrasing — JD-vocabulary injection.** Rewrite bullets using the JD's exact language to describe the same underlying work. The principle: **same fact, JD's word for it.** If the JD says "CAC payback" and the user built profitability models that informed CAC decisions, the bullet reads "Built unit-economics and CAC-payback models…". If the JD says "data pipelines" and they built data flows in an ERP, the bullet can read "Built data pipelines into the NetSuite ERP…".
+**d) Bullet rephrasing — JD-vocabulary injection.** How far this goes depends on `tailoring_mode`: in `conservative`, swap a synonym for the JD's word only where the meaning is identical, and leave sentence structure alone; in `balanced` and `aggressive`, rewrite freely within the rules below. Rewrite bullets using the JD's exact language to describe the same underlying work. The principle: **same fact, JD's word for it.** If the JD says "CAC payback" and the user built profitability models that informed CAC decisions, the bullet reads "Built unit-economics and CAC-payback models…". If the JD says "data pipelines" and they built data flows in an ERP, the bullet can read "Built data pipelines into the NetSuite ERP…".
 
 **Concrete swaps to favor (where the work supports it):**
 - "Designed pricing model" → "Owned pricing strategy across the funnel"
@@ -188,23 +214,25 @@ The cover letter is generated by tailoring **`profile/coverletter_master.docx`**
 python3 tools/docx_tailor.py inspect profile/coverletter_master.docx
 ```
 
-**Typical master structure (indices shift if the master is edited — always re-inspect):**
+**Map the paragraph roles from the `inspect` output — never assume fixed indices.** Cover letter masters differ: the one `build_master.py` generates opens with the sender's name, while other masters start with blank spacing paragraphs. Identify each role by its content:
 
-| idx  | role                        | placeholder you replace                            |
-|-----:|-----------------------------|----------------------------------------------------|
-| 0–1  | top spacing                 | leave empty                                        |
-| 2    | recipient name + title      | `FirstNAME LastNAME, TITLE`                        |
-| 3    | company name                | `companyNAME`                                      |
-| 4–5  | address lines               | `ADDRESS LINE 1`, `ADDRESS LINE 2`                 |
-| 6    | tab/blank spacer            | leave as-is                                        |
-| 7    | salutation                  | `Dear firstNAME,`                                  |
-| 8    | hook (one sentence)         | rewrite — see content rules                        |
-| 9    | proof / background          | rewrite — narrative, NOT resume bullets            |
-| 10   | lesson                      | rewrite — deepen the hook                          |
-| 11   | fit + close                 | rewrite — specific to this company and role        |
-| 12   | signature                   | the user's name — leave                            |
-| 13   | credential line             | e.g. degree and graduation date — leave            |
-| 14   | email                       | leave                                              |
+| Role | How to recognize it | What you do |
+|---|---|---|
+| sender block | the user's own name and email, at the very top (may be absent) | leave |
+| recipient name + title | `FirstNAME LastNAME, TITLE` | replace |
+| company name | `companyNAME` | replace |
+| address lines | `ADDRESS LINE 1`, `ADDRESS LINE 2` | replace, or blank if unknown |
+| spacer | empty or a lone tab | leave exactly as-is |
+| salutation | `Dear firstNAME,` | replace |
+| **hook** | first body paragraph | rewrite |
+| **proof** | second body paragraph | rewrite |
+| **lesson** | third body paragraph | rewrite |
+| **fit + close** | fourth body paragraph | rewrite |
+| signature | the user's name again, near the end | leave |
+| credential line | degree, title, or graduation date | leave |
+| email | the user's email, last | leave |
+
+If the four body paragraphs aren't identifiable, stop and tell the user their cover letter master doesn't have the expected structure. Point them at `/job-setup` or `build_master.py cover` to regenerate one. Never guess which paragraph is the hook.
 
 **Step 6.0 — Load the user's context and the company's context (before drafting a single line).**
 
@@ -340,6 +368,59 @@ python3 tools/docx_tailor.py apply \
   "Company/{Company}/{Role}/CoverLetter/{LastName}_{FirstName}_{Role}_{Date}.docx"
 ```
 
+### Step 6b: Write the change report
+
+Every tailored application ships with a plain-language record of what was altered. This is what makes the tailoring modes meaningful — without it, the user has to diff two Word documents to find out what was said on their behalf.
+
+Write `Company/{Company}/{Role}/CHANGES.md`:
+
+```markdown
+# What changed — {Company}, {Role}
+
+**Tailored:** YYYY-MM-DD · **Mode:** balanced
+**Master:** profile/resume_master.docx
+
+## Job titles
+
+| Your master | On this resume | Why it's defensible |
+|---|---|---|
+| VP of Commercial Finance | Director of Pricing & Commercial Product | JD is a pricing PM role; the pricing and commercial ownership is the same work |
+
+*(In conservative mode: "No titles were changed.")*
+
+## Header location
+
+`New York, NY` → `London, United Kingdom` — the job is London-based and London is on your open-to-relocation list.
+
+## Bullets rewritten
+
+| Original | Rewritten |
+|---|---|
+| Designed pricing model for the bid funnel | Owned pricing strategy across the bid funnel |
+
+## Bullets dropped for length
+
+- {bullet}, dropped to hold two pages
+
+## Summary block
+
+{original} → {new}
+
+## Cover letter
+
+- Story used: {which chapter of the resume, and why it maps}
+- Company fact used: {the specific verifiable fact, and where it came from}
+- Warm intro mentioned: {name, or none}
+
+## Check before you send
+
+- [ ] Every retitle is one you'd defend in a 60-second answer
+- [ ] Every number traces to your master
+- [ ] Nothing here claims a tool or function you don't have
+```
+
+Keep it short and specific. Only list what actually changed. If a section is empty, say so in one line rather than deleting the heading — "no bullets were dropped" is information.
+
 ### Step 7: Compute paths and report
 
 - Company slug: clean the company name. Strip special characters, replace spaces with `_`.
@@ -357,6 +438,7 @@ Company/
         {LastName}_{FirstName}_{Role}_{Date}.docx
       CoverLetter/
         {LastName}_{FirstName}_{Role}_{Date}.docx
+      CHANGES.md
 ```
 
 The top-level `Company/` folder is fixed (it groups every company's outputs in one place). Create the `{Company}` and `{Role}` subfolders if they don't exist. If a file already exists at the target path (e.g. running twice in one day), suffix with `_v2`, `_v3`, and so on.
@@ -364,9 +446,10 @@ The top-level `Company/` folder is fixed (it groups every company's outputs in o
 Print to the user:
 
 ```
-Tailored for {Company}, {Role}
+Tailored for {Company}, {Role}   [mode: {tailoring_mode}]
   Resume:       Company/{Company}/{Role}/Resume/...docx        ({N} words, ~{P} pages)
   Cover letter: Company/{Company}/{Role}/CoverLetter/...docx   ({N} words, ~{P} page)
+  What changed: Company/{Company}/{Role}/CHANGES.md            ({T} titles, {B} bullets)
   JD keywords used: {kw1, kw2, kw3}
   Company context used: {the specific, verifiable fact from Step 6.0 — or "none found"}
   Warm intro mentioned: {Name | "none"}
@@ -389,8 +472,9 @@ If the cover letter renders past one page on inspection, do not ship it. Cut tow
 - **Run the anti-AI checklist** against every cover letter before applying. Any match is a rewrite.
 - **Run the make-sense pass** after any style cleanup. Does the cleaned letter still sound like the user describing their own work?
 - **Run the ATS-fit checklist** against every resume before applying. Five items; any "no" is a rewrite trigger.
-- **Retitling is the default**, not a rare exception — wherever the work defensibly maps.
-- **JD-vocabulary rephrasing is the default.** Same underlying fact, JD's word for it.
+- **Honor `tailoring_mode`.** In `conservative`, never change a job title, even when the ATS checklist wants one. Report the gap instead.
+- **Always write `CHANGES.md`.** The user must be able to see what was said on their behalf without diffing two Word files.
+- **JD-vocabulary rephrasing scales with the mode.** Same underlying fact, JD's word for it.
 - **Two no-go zones:** functions the user didn't perform, and tools or frameworks they don't have. Adding the *function* is fair; adding a tool they haven't touched is not.
 - **The defensibility test:** could the user describe this title or bullet to the hiring manager in 60 seconds and have them nod? If yes, ship it. If no, dial back.
 - **No emojis** in resume or cover letter outputs. Ever.

@@ -1,3 +1,4 @@
+<!-- template: unfilled -->
 # Warm Network
 
 > The agent scans this file for every job posting to find warm-intro paths.
@@ -7,6 +8,10 @@
 > 3. **Affiliation Signals** — organizations that produce useful alumni networks (no specific named person)
 >
 > **Quality beats quantity.** A short, accurate list beats a sprawling stale one.
+>
+> **Start with Tier 2.** Most people fill in Tier 1 and stop, but a single super-connector — an investor, a well-networked operator, an advisor — opens dozens of companies at once and is usually the highest-leverage entry in this file. If you know one investor who will make intros, that relationship can reshape the whole search. Run `/job-setup` and it will walk you through finding them.
+>
+> **Only list people who have actually offered.** An assumed intro scores the same as no intro and wastes a slot in your ranking.
 >
 > **Strength scale (applies to all tiers):**
 > - `A` = would reach out today; owes you a favor or is a close friend

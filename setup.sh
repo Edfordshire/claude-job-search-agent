@@ -14,7 +14,7 @@ mkdir -p profile Company discovery
 copied=0
 for f in templates/profile/*.md; do
   base="$(basename "$f")"
-  [ "$base" = "README.md" ] && continue
+  case "$base" in README.md|RESUME_FORMAT.md) continue ;; esac
   if [ -e "profile/$base" ]; then
     echo "  kept     profile/$base (already exists)"
   else
@@ -48,9 +48,11 @@ fi
 
 echo
 echo "Next steps:"
-echo "  1. Fill in the files in profile/ (start with resume_master.md and voice_and_context.md)"
-echo "  2. Add your resume as profile/resume_master.docx, and put your name"
-echo "     and email in the signature block of profile/coverletter_master.docx"
-echo "     See templates/profile/README.md for details"
-echo "  3. Run:  claude"
-echo "  4. In Claude Code, type:  /job-discover"
+echo "  1. Run:  claude"
+echo "  2. In Claude Code, type:  /job-setup"
+echo
+echo "     That interviews you, builds your resume and cover letter masters,"
+echo "     and fills in everything in profile/ for you. About 15 minutes."
+echo
+echo "     Prefer to do it by hand? Edit the files in profile/ directly."
+echo "     See templates/profile/README.md and RESUME_FORMAT.md."
