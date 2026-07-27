@@ -1,0 +1,29 @@
+# ------------------------------------------------------------------
+# Your personal job search never gets committed.
+# Only the skills, the templates, and the docs live in git.
+# ------------------------------------------------------------------
+
+# Your filled-in profile: resume, contacts, criteria, Notion ID
+profile/*
+!profile/.gitkeep
+
+# Tailored applications
+Company/*
+!Company/README.md
+
+# Daily discovery output and the agent's dedup memory
+discovery/*.md
+!discovery/README.md
+discovery/_seen.json
+discovery/_failures.log
+discovery/*.log
+
+# Word lock files, exports, scratch
+~$*.docx
+*.pdf
+.DS_Store
+
+# Local Claude Code state
+.claude/settings.local.json
+.claude/scheduling/*.plist
+!.claude/scheduling/*.plist.template
