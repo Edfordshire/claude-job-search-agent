@@ -134,6 +134,10 @@ def read_blocks(md_path: Path) -> list[tuple[str, str]]:
         if stripped.startswith(SKIP_PREFIXES):
             continue
 
+        if stripped == ">":
+            # Blank line inside a blockquote: keeps an instruction block alive.
+            continue
+
         if stripped.startswith("> "):
             body = stripped[2:].strip()
             # Template guidance blocks start with ** or are multi-sentence
