@@ -27,3 +27,7 @@ discovery/*.log
 .claude/settings.local.json
 .claude/scheduling/*.plist
 !.claude/scheduling/*.plist.template
+
+# Python
+__pycache__/
+*.pyc
