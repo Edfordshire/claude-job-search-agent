@@ -49,7 +49,8 @@ fi
 echo
 echo "Next steps:"
 echo "  1. Fill in the files in profile/ (start with resume_master.md and voice_and_context.md)"
-echo "  2. Add profile/resume_master.docx and profile/coverletter_master.docx"
-echo "     See templates/profile/README.md for how to build them"
+echo "  2. Add your resume as profile/resume_master.docx, and put your name"
+echo "     and email in the signature block of profile/coverletter_master.docx"
+echo "     See templates/profile/README.md for details"
 echo "  3. Run:  claude"
 echo "  4. In Claude Code, type:  /job-discover"
