@@ -29,10 +29,10 @@ The tailoring skill edits Word paragraphs in place, so the masters carry your fo
 ```bash
 python3 .claude/skills/job-tailor/tools/build_master.py resume \
   profile/resume_master.md profile/resume_master.docx \
-  --font "Lato" --accent "#1F3864"
+  --font "Georgia" --accent "#1F3864"
 ```
 
-That produces a single-column document with a coloured name, ruled section headers, and right-aligned dates on tab stops — distinctive, and every line still a body paragraph. Open it in Word afterwards and adjust spacing to taste.
+That produces a single-column document with a coloured name, ruled section headers, and right-aligned dates on tab stops — distinctive, and every line still a body paragraph. It defaults to fonts that ship with macOS and Windows, so nothing needs downloading and Word never substitutes. Open it in Word afterwards and adjust spacing to taste.
 
 If you use your own file instead, make sure the content matches `resume_master.md` line for line and that it fits two pages as-is.
 

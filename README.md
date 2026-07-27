@@ -104,7 +104,7 @@ These are solved at different layers: typography and one accent colour make you 
 ```bash
 python3 .claude/skills/job-tailor/tools/build_master.py resume \
   profile/resume_master.md profile/resume_master.docx \
-  --font "Lato" --accent "#1F3864"
+  --font "Georgia" --accent "#1F3864"
 ```
 
 Verify any master — generated or your own — with:

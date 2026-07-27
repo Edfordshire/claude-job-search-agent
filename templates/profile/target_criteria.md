@@ -3,7 +3,9 @@
 
 > This is the file the agent uses to score every job posting. Edit it freely — changes take effect on the next run.
 >
-> Run `/job-setup` in Claude Code to fill this in by conversation instead of by hand. The example values below are from an MBA candidate targeting AI PM / Strategy / GTM roles. **Replace all of them with yours.** Vague criteria produce a vague, generalist job list, which is exactly what this system exists to avoid.
+> Run `/job-setup` in Claude Code to fill this in by conversation instead of by hand.
+>
+> Everything below is a **placeholder example** written for an imaginary candidate. Replace all of it with yours. Vague criteria produce a vague, generalist job list, which is exactly what this system exists to avoid.
 
 ---
 
@@ -48,28 +50,30 @@ auto_tailor_min_overall_with_intro: 7    # when a named warm intro exists
 
 ### Years of Experience
 
-- **Have:** 7 years pre-MBA, MBA graduating 07/2026
-- **Best fit:** roles asking for 5–8 YoE
-- **Stretch but okay:** 8–10 YoE
-- **Skip:** 10+ YoE required, or 0–3 YoE
+- **Have:** _[N] years, plus [any degree in progress and its completion date]_
+- **Best fit:** roles asking for _[N–N]_ YoE
+- **Stretch but okay:** _[N–N]_ YoE
+- **Skip:** _[N]_+ YoE required, or _[N]_– YoE
 
 ### Your demonstrated strengths
 
 > The three to six things your resume actually proves. Be honest — this is what the Fit score is built on, and inflating it just produces documents that fall apart in interviews.
 
-- P&L ownership and turnaround (reversed a loss-making unit to profit)
-- Scaling operations at a startup through hypergrowth (10 → 1,000+ people)
-- Pricing and commercial strategy
-- Building an agentic AI workflow end to end
-- Strategy consulting in financial services
+_Examples of the right shape — replace with yours:_
+
+- _Owning a P&L, with the outcome you delivered_
+- _Scaling a team or function through a specific growth stage_
+- _A functional specialty you'd be asked about in an interview (pricing, forecasting, onboarding)_
+- _A thing you built end to end, and what it did_
+- _The industry where you have the most pattern recognition_
 
 ### Domains where your background is a real advantage (+1 to Fit)
 
-- Logistics / supply chain
-- Consumer / CPG
-- Financial services / fintech
-- Emerging markets
-- VC / investment workflows
+_The industries where your background is a genuine edge, not just an interest:_
+
+- _Industry you worked in_
+- _Adjacent industry where the same problems appear_
+- _A market or geography you know unusually well_
 
 ---
 
@@ -81,52 +85,54 @@ auto_tailor_min_overall_with_intro: 7    # when a named warm intro exists
 
 > Two to four is the sweet spot. One is too narrow to fill a pipeline; five means you haven't decided.
 
-1. **AI Product Manager** — PM roles at AI-native companies, or AI-focused PM roles at established companies. Includes Senior PM, Principal PM, Group PM.
-2. **Strategy** — corporate strategy, BizOps, Chief of Staff, strategic finance at high-growth tech.
-3. **GTM** — go-to-market lead, GTM strategy, head of revenue/commercial, GTM PM, head of growth, founding GTM at early-stage companies.
+_Name each archetype and define its boundaries, so the agent can tell a match from a near-miss:_
+
+1. **_[Archetype one]_** — _which titles count, at what kind of company, and which seniority variants to include._
+2. **_[Archetype two]_** — _same._
+3. **_[Archetype three]_** — _same._
 
 ### Seniority Range
 
-- **Sweet spot:** Senior Manager / Senior PM / Principal-track / Director (post-MBA)
-- **Acceptable:** PM II → Director
-- **Reject:** Junior PM, Associate PM, VP+ requiring 10+ YoE, C-suite
+- **Sweet spot:** _[the level you're targeting]_
+- **Acceptable:** _[the range you'd consider, floor to ceiling]_
+- **Reject:** _[too junior], [too senior], [anything you'd decline on level alone]_
 
 ### Company stage and type you're aiming for
 
 > Rank these. A Series B role and a FAANG role can score identically on Fit and be nowhere near each other on Target.
 
-1. Series B–D AI-native companies
-2. Pre-seed to Series A, if the role is founding-team scope
-3. Large tech, only for a genuinely senior product or strategy role
+1. _[your first-choice stage and type]_
+2. _[second choice, and the condition that makes it work]_
+3. _[third choice, and the condition that makes it work]_
 
 ### Geography
 
 > The tailoring skill also uses this list to decide whether it may set your resume's header location to the job's city. It only does that for geographies you list here.
 
-- **Primary:** New York, NY (US citizen)
-- **Secondary:** Remote US, San Francisco Bay Area
-- **Open with relocation support:** London, Paris, Singapore
+- **Primary:** _[city, and your work authorization there]_
+- **Secondary:** _[other cities or remote regions you'd take today]_
+- **Open with relocation support:** _[cities you'd move to for the right role]_
 - **Skip:** anywhere not listed, unless the fit is exceptional
 
 ### Compensation Floor
 
-- Total comp expectation: $180K+ base for post-MBA roles. Use this as a filter signal only — do **not** reject roles that don't disclose comp, since many strong ones don't.
+- Total comp expectation: _[your number]_. Use this as a filter signal only — do **not** reject roles that don't disclose comp, since many strong ones don't.
 
 ### What you're deliberately moving away from
 
 > As useful as what you want. Roles that look adjacent to your history but that you don't want next.
 
-- Pure finance roles
-- Operations roles with no product or strategy scope
+- _[a function you've done and don't want more of]_
+- _[a role shape that looks like your history but points backwards]_
 
 ---
 
 ## Hard Deal-Breakers (auto-reject, Overall → 0)
 
 - Requires work authorization you don't have
-- 100% individual-contributor sales roles with no strategy or product component
-- Roles requiring fluency in a language you don't speak
-- _Add anything you'd decline even at a dream company_
+- _[a role type you would never take]_
+- _[a language, certification, or credential requirement you can't meet]_
+- _[anything you'd decline even at a dream company]_
 
 ---
 

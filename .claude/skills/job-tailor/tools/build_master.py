@@ -91,6 +91,15 @@ def style_run(run, *, size=BODY_SIZE, bold=False, italic=False, color=None, font
 
 def new_document(font: str, margin: float) -> Document:
     doc = Document()
+    # Never carry provenance into a generated file.
+    core = doc.core_properties
+    core.author = ""
+    core.last_modified_by = ""
+    core.title = ""
+    core.subject = ""
+    core.comments = ""
+    core.category = ""
+    core.keywords = ""
     for section in doc.sections:
         section.top_margin = Inches(margin)
         section.bottom_margin = Inches(margin)
@@ -354,8 +363,12 @@ def main() -> int:
     sub = ap.add_subparsers(dest="command", required=True)
 
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--font", default="Lato",
-                        help="font family (default: Lato). Pick one you have installed.")
+    common.add_argument("--font", default="Arial",
+                        help="font family (default: Arial, which every system has). "
+                             "Other preinstalled options: Georgia, Verdana, Trebuchet MS, "
+                             "Tahoma, Garamond, Palatino, Cambria. Avoid fonts you would "
+                             "have to download — Word silently substitutes a missing font "
+                             "and you lose control of the layout.")
     common.add_argument("--accent", default="#1F3864",
                         help="accent colour as hex (default: #1F3864, deep navy)")
     common.add_argument("--margin", type=float, default=0.75,

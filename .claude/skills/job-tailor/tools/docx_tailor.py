@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     p_apply.add_argument("out")
     p_apply.add_argument("--force", action="store_true", help="Ignore expect-mismatch warnings")
     p_apply.add_argument("--font", default=None,
-                         help="If set, normalize all runs to this font family (e.g. 'Lato')")
+                         help="If set, normalize all runs to this font family (e.g. 'Georgia')")
     p_apply.set_defaults(func=cmd_apply)
 
     p_pdf = sub.add_parser("pdf", help="Export a .docx to PDF via Microsoft Word (macOS)")

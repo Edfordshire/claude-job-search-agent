@@ -26,7 +26,7 @@
 
 | Name | Current Company | Title | Prior Companies | Schools | Strength | Notes |
 |------|-----------------|-------|-----------------|---------|----------|-------|
-| _Jane Doe_ | _OpenAI_ | _Senior PM_ | _Google, McKinsey_ | _Duke, INSEAD_ | _A_ | _Worked together on the FS team in 2018_ |
+| _A. Example_ | _[Company]_ | _Senior PM_ | _[prior employer]_ | _[their schools]_ | _A_ | _How you know them, and how recently you spoke_ |
 
 > _Delete the example row once you add real entries._
 

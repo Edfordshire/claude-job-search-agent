@@ -13,7 +13,7 @@
 
 > The sentence you'd want a hiring manager to repeat to a colleague after reading your letter. Not a title. A shape.
 
-_Example: "Consultant-turned-operator who builds AI products." Yours:_
+_Examples of the shape: "[Prior discipline]-turned-[current discipline] who builds [thing]." "The person who [does the unglamorous thing] at [kind of company]." Yours:_
 
 ---
 
@@ -33,7 +33,7 @@ _Example: "Consultant-turned-operator who builds AI products." Yours:_
 
 > For every employer a hiring manager might not recognize, write the one-line description you'd want in the letter. Include stage, backers, and scale — that's what makes the rest of the story land.
 >
-> _Example: "Northwind, a YC/Sequoia-backed logistics startup I joined as employee number ten and helped scale from seed to 1,000+ employees through Series C."_
+> _Example of the shape: "[Company], a [investor]-backed [industry] startup I joined as employee number [N] and helped scale from [stage] to [size]."_ The stage, the backers, and the scale are what make the rest of your story land.
 
 - **{Company}** — _one line_
 

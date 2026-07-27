@@ -59,7 +59,7 @@ A Python helper lives at `tools/docx_tailor.py`. From the skill's base directory
 
 ```
 python3 tools/docx_tailor.py inspect <master.docx>
-python3 tools/docx_tailor.py apply   <master.docx> <edits.json> <out.docx> [--force] [--font Lato]
+python3 tools/docx_tailor.py apply   <master.docx> <edits.json> <out.docx> [--force] [--font NAME]
 python3 tools/docx_tailor.py pdf     <docx> [out.pdf]
 ```
 
@@ -90,7 +90,7 @@ Distinct from Step 2. The ATS (applicant tracking system) is a literal string ma
 
 1. **Role-title token.** The exact JD role title and its common variants. For "Staff Product Manager, Dashboard" the ATS scans for `Product Manager`, `Staff PM`, `Senior PM`, `Product Management`. At least one of these strings must appear somewhere in the resume — most naturally in a project title or an education entry where it is defensibly true.
 2. **Top JD nouns and verbs.** The 5–10 most-repeated content words in the JD (after stripping the company name, "you", "we", "the role", and stop words). For a PM JD: `roadmap`, `cross-functional`, `metrics`, `personalization`, `data modeling`, `B2B`, `enterprise`, `launch`, `stakeholder`.
-3. **Named technical skills.** Every concrete tool, language, or system the JD names: `SQL`, `Python`, `Tableau`, `NetSuite`, `LLM`, `ML`, `agentic AI`. These go on the technical/skills line **only where the user actually has them**.
+3. **Named technical skills.** Every concrete tool, language, or system the JD names: `SQL`, `Python`, `Tableau`, `Salesforce`, `LLM`, `ML`, `agentic AI`. These go on the technical/skills line **only where the user actually has them**.
 4. **Seniority token.** `Senior`, `Staff`, `Principal`, `Director`. At least one of the user's existing role titles should read at a compatible level.
 
 Write these into a scratch list before drafting any resume edits. The list is your ATS pass/fail rubric.
@@ -118,21 +118,21 @@ In `balanced` and `aggressive` mode, **retitle the user's roles to read as an ad
 
 **The defensibility test (the one guardrail):** for each retitle, ask "could the user describe this work to the hiring manager in 60 seconds and have them nod?" If yes, ship it. If no, the retitle is reaching too far.
 
-**Worked examples — one master role, different JDs, different titles:**
+**Worked examples — one master title, different JDs, different results:**
 
-| Master title (from `resume_master.md`)                     | JD archetype        | New title                                                                    |
-|------------------------------------------------------------|---------------------|------------------------------------------------------------------------------|
-| `Independent Study Project: built an agentic AI workflow…` | Generic PM          | `Product Manager (Independent Study Project): built an agentic AI workflow…` |
-| `Independent Study Project: built an agentic AI workflow…` | AI/ML PM            | `AI Product Manager (Independent Study Project): built an agentic AI workflow…` |
-| `VP of Commercial Finance — Profitability`                 | Growth PM           | `Director of Commercial Strategy & Growth`                                   |
-| `VP of Commercial Finance — Profitability`                 | Forward-Deployed PM | `Director of Strategic Programs & Commercial Strategy`                       |
-| `VP of Commercial Finance — Profitability`                 | Payments PM         | `Director of Pricing & Commercial Product`                                   |
-| `Head of Finance / Interim CFO`                            | Growth PM           | `VP of Finance Operations & Systems`                                         |
-| `Head of Finance / Interim CFO`                            | Payments PM         | `Head of Finance Operations & Payments Infrastructure`                       |
-| `Co-Founder / GTM Lead (B2B)`                              | Product PM          | `Co-Founder & Head of Product / GTM (B2B)`                                   |
-| `Consultant` (large consulting firm)                       | AI PM               | `Strategy Consultant, AI Readiness & Innovation`                             |
-| `Consultant` (large consulting firm)                       | Payments PM         | `Strategy Consultant, FinTech, Payments & Data Architecture`                 |
-| Inventing a title for a function they never performed      | —                   | ❌ never                                                                      |
+| Master title                          | JD archetype        | New title                                          |
+|---------------------------------------|---------------------|----------------------------------------------------|
+| `Operations Manager`                  | Product Manager     | `Product & Operations Manager`                     |
+| `Operations Manager`                  | Program Manager     | `Program Manager, Operations`                      |
+| `Senior Financial Analyst`            | Growth PM           | `Analyst, Growth & Commercial Strategy`            |
+| `Senior Financial Analyst`            | Strategy / BizOps   | `Senior Analyst, Business Strategy & Operations`    |
+| `Head of Finance`                     | Payments PM         | `Head of Finance Operations & Payments Systems`     |
+| `Regional Sales Manager`              | GTM Lead            | `Regional Go-to-Market Lead`                       |
+| `Co-Founder`                          | Product PM          | `Co-Founder & Head of Product`                     |
+| `Consultant`                          | AI PM               | `Strategy Consultant, AI & Innovation`             |
+| `Consultant`                          | Payments PM         | `Strategy Consultant, FinTech & Payments`          |
+| `Capstone Project: built a workflow…` | AI PM               | `AI Product Manager (Capstone Project): built a workflow…` |
+| A function they never performed       | —                   | ❌ never                                            |
 
 The pattern to copy: the *level word* and the *domain word* shift to match the JD; the underlying work stays exactly what it was.
 
@@ -142,7 +142,7 @@ The pattern to copy: the *level word* and the *domain word* shift to match the J
 
 **c) Bullet reordering** — within a role, reorder so JD-relevant bullets appear first. The .docx paragraph indices for a role are contiguous, so reordering means supplying each index with the text of a different existing bullet (or a rephrased version).
 
-**d) Bullet rephrasing — JD-vocabulary injection.** How far this goes depends on `tailoring_mode`: in `conservative`, swap a synonym for the JD's word only where the meaning is identical, and leave sentence structure alone; in `balanced` and `aggressive`, rewrite freely within the rules below. Rewrite bullets using the JD's exact language to describe the same underlying work. The principle: **same fact, JD's word for it.** If the JD says "CAC payback" and the user built profitability models that informed CAC decisions, the bullet reads "Built unit-economics and CAC-payback models…". If the JD says "data pipelines" and they built data flows in an ERP, the bullet can read "Built data pipelines into the NetSuite ERP…".
+**d) Bullet rephrasing — JD-vocabulary injection.** How far this goes depends on `tailoring_mode`: in `conservative`, swap a synonym for the JD's word only where the meaning is identical, and leave sentence structure alone; in `balanced` and `aggressive`, rewrite freely within the rules below. Rewrite bullets using the JD's exact language to describe the same underlying work. The principle: **same fact, JD's word for it.** If the JD says "CAC payback" and the user built profitability models that informed CAC decisions, the bullet reads "Built unit-economics and CAC-payback models…". If the JD says "data pipelines" and they built data flows in an ERP, the bullet can read "Built data pipelines into the ERP…".
 
 **Concrete swaps to favor (where the work supports it):**
 - "Designed pricing model" → "Owned pricing strategy across the funnel"
@@ -384,13 +384,13 @@ Write `Company/{Company}/{Role}/CHANGES.md`:
 
 | Your master | On this resume | Why it's defensible |
 |---|---|---|
-| VP of Commercial Finance | Director of Pricing & Commercial Product | JD is a pricing PM role; the pricing and commercial ownership is the same work |
+| Operations Manager | Product & Operations Manager | JD is a product role; the process-design and stakeholder work is the same work |
 
 *(In conservative mode: "No titles were changed.")*
 
 ## Header location
 
-`New York, NY` → `London, United Kingdom` — the job is London-based and London is on your open-to-relocation list.
+`[your city]` → `[job's city]` — the job is based there and that city is on your open-to-relocation list.
 
 ## Bullets rewritten
 

@@ -16,7 +16,9 @@ A note on what's actually true: there is no reliable bot that detects "AI-writte
 
 These change how the page feels without touching how it parses.
 
-- **A font that isn't the default.** Calibri and Times New Roman are what everyone else has. Lato, Source Sans, Charter, EB Garamond, Inter, and Spectral all read as deliberate. Pick one and use it everywhere.
+- **A font that isn't the default, but that you already have.** Two rules pull against each other here. Calibri and Times New Roman are what every other resume uses, so they read as "didn't think about it." But a font you had to download is worse: if the recruiter opens your file without it, Word silently substitutes something else and your layout is no longer yours.
+
+  The resolution is to use a font that ships with both macOS and Windows and isn't the default. **Georgia**, **Garamond**, **Palatino**, and **Cambria** (serif); **Verdana**, **Trebuchet MS**, and **Tahoma** (sans). All preinstalled, none of them the default. Georgia and Trebuchet MS are the safest-looking of the set. `Arial` is the universal fallback if you want to think about it no further. Pick one and use it everywhere.
 - **One accent color, used sparingly.** A single dark, saturated color on section headers and your name. Deep navy, oxblood, forest, slate. Body text stays near-black — anything lighter than `#333` prints badly and reads as low-contrast on screen.
 - **Section headers that look like section headers.** Bold, letter-spaced small caps, one size up from body, with a thin horizontal rule underneath. This is the single highest-impact change on the page.
 - **Your name set properly.** Two or three sizes above body, weighted, with real spacing under it. Most resumes waste the most valuable line on the page.

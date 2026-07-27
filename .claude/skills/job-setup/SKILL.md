@@ -91,7 +91,7 @@ Show them the result and ask what's wrong before you continue.
 Offer to build a master that stands out visually and still parses. Explain the trade-off in one line: typography and colour are safe and make it distinctive; columns, tables, and text boxes are what silently break ATS parsing.
 
 Ask two things with `AskUserQuestion`:
-- **Font** — Lato, Source Sans, Charter, EB Garamond, Inter, or their own choice. Anything but Calibri and Times New Roman, which is what every other resume uses.
+- **Font** — offer only fonts that ship with macOS and Windows, so nothing has to be downloaded and Word never substitutes: Arial or Verdana or Trebuchet MS or Tahoma (sans), Georgia or Garamond or Palatino or Cambria (serif). Georgia and Trebuchet MS look the least like a default. If they name a font they have installed, use it.
 - **Accent colour** — deep navy `#1F3864`, oxblood `#7B2D26`, forest `#1E4620`, slate `#334155`, or their own hex.
 
 Then:
@@ -99,7 +99,7 @@ Then:
 ```bash
 python3 .claude/skills/job-tailor/tools/build_master.py resume \
   profile/resume_master.md profile/resume_master.docx \
-  --font "Lato" --accent "#1F3864"
+  --font "Georgia" --accent "#1F3864"
 ```
 
 Verify it, then hand it back to them:
@@ -121,7 +121,7 @@ Quick phase. Build it in the same font and colour so the two documents read as a
 ```bash
 python3 .claude/skills/job-tailor/tools/build_master.py cover \
   profile/coverletter_master.docx \
-  --font "Lato" --accent "#1F3864" \
+  --font "Georgia" --accent "#1F3864" \
   --name "Their Name" --credential "Their credential line" --email "their@email.com"
 ```
 
@@ -139,7 +139,7 @@ You are interviewing them, not surveying them. Ask a couple of questions, listen
 
 Cover these, in roughly this order:
 
-1. **The one-line version of them.** Not a title, a shape. Offer two or three candidate framings drawn from their resume and let them pick or reject. ("Consultant-turned-operator who builds AI products" is the shape; "experienced professional" is not.)
+1. **The one-line version of them.** Not a title, a shape. Offer two or three candidate framings drawn from their resume and let them pick or reject. A framing names a discipline and a verb ("[prior field]-turned-[current field] who builds [thing]"); "experienced professional" is not a framing.
 2. **The arc.** What they started as, what changed, what they do now. Get the pivot points.
 3. **Where their credibility was earned.** The one or two experiences that give them a right to an opinion. Push for scale, stage, and constraint: employee number, company size at join and exit, budget, team, what was on fire.
 4. **Company one-liners.** For every employer a recruiter might not recognize, get one line with stage, backers, and scale. Ask directly: "if I say your company's name to a hiring manager in New York, do they know it?"
