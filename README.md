@@ -170,6 +170,8 @@ Fastest path for any of these: run `/job-setup` and say what you want changed. I
 
 **Same jobs showing up twice, or you want a clean slate** → `echo '{"seen": []}' > discovery/_seen.json`.
 
+**A company that never returns anything** → open `discovery/_failures.log`. The agent tries the page, then the board's JSON API, then curl with a browser user-agent, and only logs a failure when all of those miss — so a company that shows up there every run almost always has a wrong slug in `target_companies.md`, or it moved to a different ATS. Fix the URL once and it comes back.
+
 Add a company the moment a friend mentions it. Prune the ones you've decided against. A stale target list is the fastest way to end up ignoring your own daily file.
 
 ## Update to a newer version

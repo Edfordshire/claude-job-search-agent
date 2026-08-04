@@ -29,6 +29,20 @@ You must have:
 
 If the user invokes you without a JD, ask for one. Do not fabricate.
 
+**If WebFetch on the posting URL returns empty or JS-gated content**, don't ask the user to paste it yet — escalate first, the same way `job-discover` does:
+
+1. If the URL is a Greenhouse / Lever / Ashby board, hit its JSON API instead: `https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true` (find your posting by the `gh_jid` in the URL), `https://api.lever.co/v0/postings/{slug}?mode=json`, or `https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true`.
+2. Otherwise retry with curl and a browser User-Agent, saving to a file you then Read:
+   ```bash
+   curl -sL --compressed --max-time 20 \
+     -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" \
+     "{url}" -o /tmp/jd.html
+   ```
+3. Still nothing? Grep that file for `application/ld+json` or `__NEXT_DATA__` — a JS page usually ships the JD inline in the HTML it did serve.
+4. Only if every rung fails, ask the user to paste the JD text.
+
+Never tailor against a JD you only half-retrieved. A partial fetch that yields the title and none of the requirements is worse than no fetch, because it reads like enough to work from. If you have the title but not the body, say so and ask.
+
 If `profile/resume_master.md` is missing or still carries `<!-- template: unfilled -->` on its first line, stop and tell the user to run `/job-setup`. You cannot tailor a resume that doesn't exist.
 
 If `profile/voice_and_context.md` is missing or still holds only template prompts, say so and write the letter from `resume_master.md` alone — but tell the user the letter will read more generic until they fill it in.

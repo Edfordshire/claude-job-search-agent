@@ -57,7 +57,7 @@ If a key is missing, fall back to: `daily_max: 10`, `weekly_max: 20`, `fit_weigh
 From `target_companies.md`, build a list of (company_name, hint_url) tuples. For each company:
 - If the hint URL is a Greenhouse / Lever / Ashby pattern, use it directly.
 - Otherwise, try in order: `boards.greenhouse.io/{slug}`, `jobs.lever.co/{slug}`, `jobs.ashbyhq.com/{slug}`, then the hint URL's careers page.
-- If all fail, log to `discovery/_failures.log` and skip.
+- If all fail, log to `discovery/_failures.log` and skip — but only after running the source through the full fetch ladder in Step 2. A page that "fails" under WebFetch is usually just JavaScript-rendered.
 
 Also queue these public feeds:
 - YC Work at a Startup: `https://www.workatastartup.com/jobs` with role-type filters
@@ -65,7 +65,49 @@ Also queue these public feeds:
 
 ### Step 2: Crawl
 
-Use the WebFetch tool for each source. For each posting page, extract:
+**How to fetch a page — the escalation ladder.**
+
+WebFetch is the first attempt, never the only one. Most modern job boards render their listings in JavaScript, so WebFetch returns an empty shell: nav chrome, a "loading…" div, or a bare "please enable JavaScript". That is not a dead source — it's an unrendered one. Escalate before you give up on it.
+
+Treat a fetch as **failed** when any of these is true, not only when the tool errors:
+- HTTP error, timeout, or 403
+- The body tells you to enable JavaScript, or the whole page is under ~500 characters
+- You got a page but no job titles and no JD body — navigation and footer only
+
+Then work down this ladder and stop at the first rung that returns real content:
+
+**1. WebFetch the URL.**
+
+**2. Hit the board's JSON API instead of its rendered page.** Greenhouse, Lever, Ashby, and Workday boards are all JS shells sitting on a public JSON endpoint. The API is faster, returns the whole board in one call, and never JS-gates. `{slug}` is the company handle from the board URL:
+
+| Board | URL you were given | Fetch this instead |
+|---|---|---|
+| Greenhouse | `job-boards.greenhouse.io/{slug}` | `https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true` |
+| Lever | `jobs.lever.co/{slug}` | `https://api.lever.co/v0/postings/{slug}?mode=json` |
+| Ashby | `jobs.ashbyhq.com/{slug}` | `https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true` |
+| Workday | `{co}.wd{N}.myworkdayjobs.com/{site}` | POST `https://{co}.wd{N}.myworkdayjobs.com/wday/cxs/{co}/{site}/jobs` with body `{"limit":20,"offset":0,"searchText":""}` and `Content-Type: application/json` |
+
+Greenhouse's `content=true` returns each posting's full HTML JD inline, so one call covers the whole company. Lever returns `[]` (not an error) for a slug that isn't on Lever — an empty array means wrong slug, not zero jobs.
+
+**3. Retry with curl and a browser User-Agent.** Some sites block WebFetch's client rather than gating on JS:
+
+```bash
+curl -sL --compressed --max-time 20 \
+  -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" \
+  "{url}" -o /tmp/jobpage.html
+```
+
+Write it to a file and Read the file rather than dumping raw HTML into the transcript.
+
+**4. Pull the embedded JSON out of the curl output.** A JS page usually ships its data inline in the HTML it did serve. Grep what you saved for `application/ld+json`, `__NEXT_DATA__`, `__remixContext`, or `window.__INITIAL_STATE__`, and parse the JD out of that blob.
+
+**5. Only now log to `_failures.log` and move on.** Record the URL and which rungs you tried, e.g. `2026-08-04 | Acme | https://... | webfetch: JS shell; no ATS API match; curl: 403`. That note is what tells the next run whether to retry or to fix the slug in `target_companies.md`.
+
+A failed fetch is never a reason to write a posting from memory or inference. If you didn't read it, it doesn't go in the file.
+
+**Rate-limit yourself:** max 1 fetch per ~2 seconds, counting every rung of the ladder.
+
+For each posting page, extract:
 - Role title
 - Company
 - Location(s) (and remote policy if stated)
@@ -76,7 +118,7 @@ Use the WebFetch tool for each source. For each posting page, extract:
 - Posting date if available
 - Salary / comp range if disclosed (capture the raw range as written, e.g. "$160,800–$201,000"; include currency and any per-location notes). If not disclosed, leave blank — do not estimate or invent.
 
-**Rate-limit yourself:** max 1 fetch per ~2 seconds. If a fetch fails or returns junk (e.g. CAPTCHA or login wall), log to `_failures.log` and continue.
+If a source returns junk that no rung of the ladder fixes — a CAPTCHA, a login wall — log it to `_failures.log` and continue.
 
 ### Step 3: Dedup and load the backlog
 
@@ -339,6 +381,7 @@ If nothing was surfaced because the weekly cap is used up, say that instead, and
 ## Hard rules
 
 - **Never invent a job posting.** If you can't fetch it, log the failure and skip.
+- **Never call a source dead on one failed WebFetch.** Work the Step 2 ladder — ATS JSON API, then curl with a browser User-Agent, then the page's embedded JSON — before logging a failure. A JS-rendered board is the single most common false failure.
 - **Never invent a warm contact.** Only use what's in `warm_network.md`. Affiliation signals may be inferred from the company, but always mark them "Likely — confirm on LinkedIn".
 - **Never write resumes or cover letters directly.** Always delegate to `job-tailor`.
 - **Always re-read `target_criteria.md` and `warm_network.md` on every run.** Don't cache them.
@@ -352,7 +395,8 @@ If nothing was surfaced because the weekly cap is used up, say that instead, and
 
 - **First run, `_seen.json` is empty:** include all postings. This is the bootstrap run and it will be long.
 - **No new postings:** still write the daily file with a "0 new postings" note. Continuity matters.
-- **Source returns HTML you can't parse:** log to `_failures.log` and skip.
+- **Source returns HTML you can't parse:** check whether it's a JS shell before writing it off — run the Step 2 ladder, then log to `_failures.log` and skip if every rung fails.
+- **Same company fails every run:** its slug in `target_companies.md` is probably wrong, or it moved ATS. Say so in the daily file's notes so the user can fix the entry once instead of losing that company silently every day.
 - **Posting straddles two archetypes** (e.g. "GTM PM"): take the higher-scoring path.
 - **Comp not disclosed:** don't penalize, and leave `Salary Range` blank. Many strong roles don't disclose. Never estimate or infer a range.
 - **Weekly cap already used up:** surface nothing, write the daily file anyway with the count waiting in the backlog, and say when room frees up. Do not quietly overrun the cap.
